@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 1 - Computer Systems Full Quiz with Score</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+  .quiz-container { max-width: 900px; background: white; padding: 20px; margin: auto; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+  h1 { text-align: center; color: #333; }
+  .question { font-weight: bold; margin: 20px 0 10px; }
+  .options button { display: block; width: 100%; margin: 5px 0; padding: 10px; border: none; border-radius: 8px; cursor: pointer; background: #e0e0e0; text-align: left; transition: 0.3s; }
+  .options button:hover { background: #d5d5d5; }
+  .options button.correct { background: #c8f7c5; }
+  .options button.incorrect { background: #f7c5c5; }
+  .explanation { display: none; padding: 8px; background: #eef; border-left: 4px solid #36f; margin-top: 8px; border-radius: 5px; }
+  #score-container { text-align: center; margin-top: 30px; padding: 15px; background: #eef; border-radius: 8px; font-size: 18px; }
+  #reset-btn { margin-top: 15px; padding: 10px 20px; background: #36f; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+  #reset-btn:hover { background: #248; }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+<h1>Unit 1: Computer Systems - Interactive Quiz with Score</h1>
+<div id="quiz"></div>
+<div id="score-container">Score: <span id="score">0</span>/<span id="total">0</span></div>
+<button id="reset-btn">Restart Quiz</button>
+</div>
+<script>
+const quizData = [
+  { q: "A computer converts raw data into?", options: ["Garbage", "Meaningful information", "Storage", "Bits"], correct: 1, explanation: "A computer transforms raw data into meaningful information through processing." },
+  { q: "Main components of a computer system are:", options: ["Monitor and Keyboard", "Hardware and Software", "CPU and GPU", "Mouse and Printer"], correct: 1, explanation: "A computer consists of hardware and software working together." },
+  { q: "Which part of computer performs calculation and decision making?", options: ["Control Unit", "ALU", "Memory", "Hard Disk"], correct: 1, explanation: "The Arithmetic Logic Unit (ALU) performs arithmetic and logical operations." },
+  { q: "Which component coordinates all operations of the CPU?", options: ["RAM", "ALU", "Control Unit", "ROM"], correct: 2, explanation: "The Control Unit manages and coordinates all CPU operations." },
+  { q: "Input devices convert:", options: ["Digital signals to data", "User actions to digital signals", "Information to hardware", "Software to hardware"], correct: 1, explanation: "Input devices like keyboard and mouse convert user actions into digital signals." },
+  { q: "Output devices convert:", options: ["Data to digital form", "Processed data into human-readable form", "Programs into binary", "Software into hardware"], correct: 1, explanation: "Output devices show the result in a form we can understand, like monitor or printer." },
+  { q: "Motherboard is also called:", options: ["System Board", "Logic Board", "Mainboard", "All of these"], correct: 3, explanation: "Motherboard is also known as system board, logic board or mainboard." },
+  { q: "Primary memory includes:", options: ["RAM and ROM", "Cache and Hard Disk", "SSD and Flash Drive", "Optical Discs"], correct: 0, explanation: "Primary memory includes RAM and ROM, directly accessible by CPU." },
+  { q: "Secondary memory is:", options: ["Volatile", "Temporary", "Non-volatile", "Inside CPU"], correct: 2, explanation: "Secondary memory retains data permanently even after power off." },
+  { q: "Which is volatile memory?", options: ["RAM", "ROM", "SSD", "Flash"], correct: 0, explanation: "RAM loses data when power is turned off, so it's volatile." },
+  { q: "SRAM stands for:", options: ["Standard RAM", "Static RAM", "Sequential RAM", "Stored RAM"], correct: 1, explanation: "SRAM stands for Static Random Access Memory." },
+  { q: "DRAM stands for:", options: ["Dynamic Random Access Memory", "Direct RAM", "Drive RAM", "Data Random Access Memory"], correct: 0, explanation: "DRAM means Dynamic Random Access Memory which needs refreshing." },
+  { q: "DRAM is used in:", options: ["Cache", "Registers", "Main memory", "ROM"], correct: 2, explanation: "DRAM is commonly used as main system memory due to lower cost." },
+  { q: "Which memory stores booting instructions?", options: ["RAM", "ROM", "Cache", "Secondary"], correct: 1, explanation: "ROM stores booting instructions essential to start the computer." },
+  { q: "PROM can be programmed:", options: ["Many times", "Only once", "Infinitely", "Never"], correct: 1, explanation: "PROM can be programmed only once by the user." },
+  { q: "EPROM erasure method is:", options: ["Electrical", "UV Light", "Magnetic", "Thermal"], correct: 1, explanation: "EPROM is erased using ultraviolet light through a window on the chip." },
+  { q: "EEPROM allows reprogramming using:", options: ["Light", "Heat", "Electric signals", "Magnet"], correct: 2, explanation: "EEPROM allows electrical erasing and reprogramming." },
+  { q: "Flash memory is:", options: ["Mechanical", "Electrically erasable and reprogrammable", "Magnetic", "Temporary"], correct: 1, explanation: "Flash memory can be erased and rewritten electrically and faster than EEPROM." },
+  { q: "Which of the following is an example of secondary memory?", options: ["ROM", "RAM", "Hard Disk", "Cache"], correct: 2, explanation: "Hard Disk is a secondary memory used for long-term storage." },
+  { q: "HDD stores data on:", options: ["Transistors", "Magnetic Platters", "Chips", "Registers"], correct: 1, explanation: "HDDs store data magnetically on spinning platters." },
+  { q: "SSD stores data on:", options: ["Magnets", "Flash memory chips", "Platters", "Cylinders"], correct: 1, explanation: "SSD uses NAND flash memory chips instead of moving parts." },
+  { q: "Which is more reliable for portable use?", options: ["HDD", "SSD", "Both same", "None"], correct: 1, explanation: "SSD has no moving parts, making it more reliable for portable devices." },
+  { q: "CPU full form is:", options: ["Central Power Unit", "Central Processing Unit", "Core Processing Unit", "Computer Processing Utility"], correct: 1, explanation: "CPU stands for Central Processing Unit." },
+  { q: "GPU mainly used for:", options: ["Arithmetic operations", "Rendering graphics and parallel tasks", "File storage", "Networking"], correct: 1, explanation: "GPU handles graphics rendering and parallel computations like AI and ML." },
+  { q: "CPU is good at:", options: ["Parallel tasks", "Sequential tasks", "Storage", "Display"], correct: 1, explanation: "CPU is optimized for sequential instruction execution." },
+  { q: "GPU is good at:", options: ["Sequential processing", "Parallel processing", "Booting", "Networking"], correct: 1, explanation: "GPU has many cores and handles parallel processing efficiently." },
+  { q: "Which connection interface replaced PATA?", options: ["VGA", "SATA", "HDMI", "USB"], correct: 1, explanation: "SATA replaced PATA as it allows serial high-speed data transfer between motherboard and drives." },
+  { q: "Which connector is used for analog video output?", options: ["HDMI", "VGA", "USB-C", "SATA"], correct: 1, explanation: "VGA connector transmits analog video signals using 15 pins." },
+  { q: "HDMI transfers:", options: ["Only video", "Only audio", "Audio and Video", "Data"], correct: 2, explanation: "HDMI is a digital interface carrying both high-quality audio and video signals." },
+  { q: "Bluetooth is used for:", options: ["Long-range communication", "Short-range wireless communication", "Wired data transfer", "Network cabling"], correct: 1, explanation: "Bluetooth enables short-range wireless communication up to about 10 meters." },
+  { q: "RAID combines multiple disks for:", options: ["Speed", "Fault tolerance", "Both speed and data safety", "Design"], correct: 2, explanation: "RAID provides both performance and redundancy by combining multiple disks." },
+  { q: "Which RAID level uses Hamming code?", options: ["RAID 0", "RAID 1", "RAID 2", "RAID 3"], correct: 2, explanation: "RAID 2 uses bit-level striping with Hamming code for error correction." },
+  { q: "RAID 3 uses:", options: ["Bit-level striping", "Byte-level striping with parity", "Block-level mirroring", "Double parity"], correct: 1, explanation: "RAID 3 performs byte-level striping and stores parity on a dedicated disk." },
+  { q: "RAID 4 uses:", options: ["Dedicated parity disk", "Distributed parity", "Double parity", "Mirroring"], correct: 0, explanation: "RAID 4 stores parity information on a single dedicated disk using block-level striping." },
+  { q: "RAID 5 can tolerate:", options: ["0 disk failure", "1 disk failure", "2 disk failures", "All failures"], correct: 1, explanation: "RAID 5 can recover from the failure of one disk using distributed parity." },
+  { q: "RAID 6 provides:", options: ["No fault tolerance", "One parity", "Two parity blocks", "Striping only"], correct: 2, explanation: "RAID 6 uses double distributed parity and can survive two disk failures." }
+];
+
+const quizContainer = document.getElementById('quiz');
+const scoreDisplay = document.getElementById('score');
+const totalDisplay = document.getElementById('total');
+let score = 0;
+let total = quizData.length;
+totalDisplay.textContent = total;
+
+quizData.forEach((item, index) => {
+  const qDiv = document.createElement('div');
+  qDiv.classList.add('question-block');
+  qDiv.innerHTML = `<div class='question'>Q${index+1}. ${item.q}</div>`;
+  const optionsDiv = document.createElement('div');
+  optionsDiv.classList.add('options');
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('correct') || btn.classList.contains('incorrect')) return;
+      if (i === item.correct) {
+        btn.classList.add('correct');
+        score++;
+        scoreDisplay.textContent = score;
+      } else {
+        btn.classList.add('incorrect');
+      }
+      explanation.style.display = 'block';
+      Array.from(optionsDiv.children).forEach(b => b.disabled = true);
+    });
+    optionsDiv.appendChild(btn);
+  });
+  const explanation = document.createElement('div');
+  explanation.classList.add('explanation');
+  explanation.textContent = 'Reason: ' + item.explanation;
+  qDiv.appendChild(optionsDiv);
+  qDiv.appendChild(explanation);
+  quizContainer.appendChild(qDiv);
+});
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  window.location.reload();
+});
+</script>
+</body>
+</html>
